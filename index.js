@@ -1,5 +1,5 @@
 import express from "express"
-import viewCursos from './src/view/cursos.js'
+import rotas from './src/view/index.js'
 
 const app = express()
 
@@ -13,7 +13,7 @@ app.use(express.json());
 
 app.use(express.urlencoded({ extended: true }));
 
-viewCursos(app)
+rotas(app)
 
 
 
