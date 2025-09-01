@@ -1,0 +1,15 @@
+{
+  "name": "teste_api_cursos_dot",
+  "version": "1.0.0",
+  "description": "Desafio para vaga de Backend NodeJS",
+  "main": "index.js",
+  "author": "Ana Karolina do Vale",
+  "license": "MIT",
+  "type": "module" ,
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "scripts": {
+    "dev": "node index.js"
+  }
+}
