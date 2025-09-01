@@ -1,8 +1,21 @@
 import express from "express"
+import viewCursos from './src/view/cursos.js'
 
 const app = express()
 
-app.listen(5000, ()=>{
-    console.log('API rodando na porta 5000')
+const PORT = 5000
+
+app.listen(PORT, ()=>{
+    console.log('API rodando na porta '+PORT)
 })
+
+app.use(express.json());
+
+app.use(express.urlencoded({ extended: true }));
+
+viewCursos(app)
+
+
+
+
 
