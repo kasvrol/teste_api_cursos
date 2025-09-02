@@ -40,7 +40,7 @@ yarn
 - Criar o banco local com o seguinte comando:
 
 ```bash
-node src/model/criarDB.js
+node src/main/criarDB.js
 ```
 
 - Agora pode rodar o comando 

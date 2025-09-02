@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto"
-import { sql } from "../db.js"
+import { sql } from "../../../main/db.js"
 
 export const crudCurso = () => {
 
