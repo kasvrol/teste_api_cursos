@@ -1,58 +1,48 @@
+import { crudCurso } from "../model/cursos/crudCurso.js"
+
 let cursos = []
 
-function listarCursos() {
+async function listarCursos(id) {
 
-    return cursos
+    const result = await crudCurso().listarCursos(id)
+    return {status: 200, result}
 
 }
 
-function criarCurso(curso) {
-    const validacaoAtributosCurso = curso.titulo && curso.descricao && curso.temas.length && curso.url
-    if(!validacaoAtributosCurso){
+async function criarCurso(curso) {
+
+    const validacaoAtributosCurso = curso.titulo && curso.descricao && curso.tema && curso.url
+    if (!validacaoAtributosCurso) {
         throw new Error('Erro ao criar cursos com valores inválidos');
-       
+
     }
 
-    curso.id = cursos.length + 1
-    cursos.push(curso)
+    const result = await crudCurso().criarCurso(curso)
 
-    return curso
+    return {status: 201, result}
 }
 
-function atualizarCurso(id, curso) {
-    let idCursoRequerido = id - 1
-
-    if (!cursos.length || !cursos[idCursoRequerido]) {
-        return "Não existe curso para atualizar"
+async function atualizarCurso(id, curso) {
+    const isThereCurso = await crudCurso().listarCursos(id)
+    
+    if(!isThereCurso){
+        return {status: 404, message:"O curso não existe!"}
     }
 
-    cursos[idCursoRequerido] = { ...cursos[idCursoRequerido], ...curso }
+    const result = await crudCurso().atualizarCurso(id, {...isThereCurso, ...curso})
 
-    // return 'Curso atualizado com sucesso'
-
-    return cursos[idCursoRequerido]
-
+    return {status: 200, result}
 }
 
-function deletarCurso(id) {
-    let idCursoRequerido = id - 1
-    if (!cursos.length || !cursos[idCursoRequerido]) {
-        return "Não existe curso para deletar"
+async function deletarCurso(id) {
+    const isThereCurso = await crudCurso().listarCursos(id)
+
+    if(!isThereCurso){
+        return {status: 404, message:"O curso não existe!"}
     }
-
-    let todosOsCursos = []
-
-    cursos.forEach(curso => {
-        if (curso.id !== id) {
-            todosOsCursos.push(curso)
-        }
-    })
-
-    cursos = []
-
-    cursos = todosOsCursos
-
-    return cursos
+    
+    await crudCurso().deletarCurso(id)
+    return {status: 200, message:"Curso excluído com sucesso!"}
 }
 
 export {

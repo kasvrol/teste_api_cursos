@@ -1,28 +1,39 @@
 import { listarCursos, criarCurso, atualizarCurso, deletarCurso } from "../controller/cursos.js"
 
 function viewCursos(app){
-    app.get('/cursos',(req, res)=>{
-        const response = listarCursos()
-        res.send(response)
+    app.get('/cursos',async (req, res)=>{
+        const response = await listarCursos()
+       res.status(response.status).send(response.result)
     })
 
-    app.post('/cursos',(req, res)=>{
-        const response = criarCurso(req.body)
-        res.send(response)
+    app.post('/cursos', async (req, res)=>{
+        try{
+            const response = await criarCurso(req.body)
+            res.status(response.status).send(response.result)
+        }catch(error){
+            res.status(500).send(error)
+        }
+        
     })
 
-    app.put('/cursos/:id',(req, res)=>{
-        const response = atualizarCurso(req.params.id, req.body)
-        res.send(response)
+    app.put('/cursos/:id', async (req, res)=>{
+        try{
+            const response = await atualizarCurso(req.params.id, req.body)
+           res.status(response.status).send(response.result)
+        }catch(error){
+            res.status(500).send(error)
+        }
     })
 
 
     app.delete('/cursos/:id',(req, res)=>{
-        const response = deletarCurso(req.params.id)
-        res.send(response)
+        try{
+            const response = deletarCurso(req.params.id)
+           res.status(response.status).send(response.result)
+        }catch(error){
+            res.status(500).send(error)
+        }        
     })
 }
-
-
 
 export default viewCursos

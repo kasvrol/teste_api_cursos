@@ -1,4 +1,4 @@
-import { sql } from "./db.js";
+import { sql } from "../db.js";
 
 async function criarTabelaCursos() {
   try {
@@ -6,9 +6,9 @@ async function criarTabelaCursos() {
       CREATE TABLE IF NOT EXISTS cursos (
         id TEXT PRIMARY KEY,
         titulo VARCHAR(255) NOT NULL,
-        descricao TEXT,
+        descricao TEXT  NOT NULL,
         url TEXT NOT NULL,
-        tema TEXT CHECK (tema IN (inovação, tecnologia, marketing, empreendedorismo, agro))
+        tema TEXT NOT NULL,
         created_at TIMESTAMP DEFAULT NOW(),
         updated_at TIMESTAMP DEFAULT NOW()
       );

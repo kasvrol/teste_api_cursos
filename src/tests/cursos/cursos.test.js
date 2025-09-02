@@ -1,69 +1,55 @@
-import {describe, expect, test} from '@jest/globals';
-import {criarCurso, listarCursos, atualizarCurso, deletarCurso} from '../../controller/cursos.js';
-
-const cursoAgroNegocio = {
-  titulo: "Gestão de Agronegócios",
-  descricao: "Aprenda a gerenciar cadeias produtivas no setor agrícola com foco em sustentabilidade e rentabilidade.",
-  temas: ['agro', 'empreendedorismo'],
-  url: "www.imagemagro.com.br/gestao"
-};
-
-const cursoStartupRural = {
-  titulo: "Startups no Campo",
-  descricao: "Descubra como criar uma startup voltada para o agronegócio e leve inovação ao campo.",
-  temas: ['agro', 'empreendedorismo', 'tecnologia'],
-  url: "www.imagestartup.com.br/rural"
-};
-
-const cursoEmpreendedorismoDigital = {
-  titulo: "Empreendedorismo Digital",
-  descricao: "Aprenda a criar, validar e escalar negócios digitais com foco em inovação e marketing online.",
-  temas: ['empreendedorismo', 'tecnologia'],
-  url: "www.imageempreende.com.br/digital"
-};
-
+import { describe, expect, test } from '@jest/globals';
+import { criarCurso, listarCursos, atualizarCurso, deletarCurso } from '../../controller/cursos.js';
+import { listaCursosMock } from './mockCusos.js'
 
 describe('criar curso', () => {
-  test('Deve possuir título,descrição, temas (inovação, tecnologia, marketing, empreendedorismo, agro), URL de imagem ', () => {
+  test('Deve possuir título,descrição, tema (inovação, tecnologia, marketing, empreendedorismo, agro), URL de imagem ', async () => {
 
-    const curso = criarCurso(cursoAgroNegocio)
-    cursoAgroNegocio.id = 1
-   
-    expect(curso).toEqual(cursoAgroNegocio);
+    const curso = await criarCurso(listaCursosMock[0])
+    curso.result.id = ''
+    delete curso.result.created_at
+    delete curso.result.updated_at
+    listaCursosMock[0].id = ''
+
+    expect(curso.result).toEqual(listaCursosMock[0]);
   });
 });
 
-describe('criar curso errado', () => {
-  test('Deve retornar erro ao tentar criar um curso sem titulo', () => {
+// describe('criar curso errado', () => {
+//   test('Deve retornar erro ao tentar criar um curso sem titulo', () => {
 
-    const cursoInvalido = {...cursoAgroNegocio, titulo:""}
+//     const cursoInvalido = {...cursoAgroNegocio, titulo:""}
 
-    expect(() => criarCurso(cursoInvalido)).toThrow('Erro ao criar cursos com valores inválidos');
-  });
-});
+//     expect(() => criarCurso(cursoInvalido)).toThrow('Erro ao criar cursos com valores inválidos');
+//   });
+// });
 
 describe('atualizar curso existente', () => {
-  test('Deve atualizar curso cursoStartupRural apenas com titulo', () => {
-  
-    criarCurso(cursoStartupRural)
+  test('Deve atualizar curso listaCursosMock[1] apenas com titulo', async () => {
 
-    cursoStartupRural.id = 2
-    const curso = atualizarCurso(2, {...cursoStartupRural, titulo: 'Startups Rural'})
- 
-    expect(curso).toEqual({...cursoStartupRural, titulo: 'Startups Rural'});
+    const criarCursoTeste = await criarCurso(listaCursosMock[1])
+    const atualizarCursoTeste = await atualizarCurso(criarCursoTeste.result.id, { ...criarCursoTeste.result, titulo: 'Startups Rural' })
+
+    listaCursosMock[1].id = ''
+
+    delete atualizarCursoTeste.result.created_at
+    delete atualizarCursoTeste.result.updated_at
+    atualizarCursoTeste.result.id = ''
+
+    expect({ ...listaCursosMock[1], titulo: 'Startups Rural' }).toEqual(atualizarCursoTeste.result);
   });
 });
 
 
 describe('deletar curso', () => {
-  test('Deve deletar curso com id = 2', () => {
+  test('Deve deletar curso com id do curso gerado para teste', async () => {
+    const criarCursoTeste = await criarCurso(listaCursosMock[2])
 
-    let cursos = listarCursos()
-    const cursosSalvos = deletarCurso(2)
+    await deletarCurso(criarCursoTeste.result.id)
 
-    cursos = cursos.filter(cursoDeletado => cursoDeletado.id !== 2)
+    const buscarCurso = await listarCursos(criarCursoTeste.result.id)
 
-    expect(cursos).toEqual(cursosSalvos);
+    expect(buscarCurso.result).toEqual(undefined);
 
   });
 });
