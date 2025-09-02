@@ -8,7 +8,6 @@ export const crudCurso = () => {
         try {
             if (id) {
                 const result = await sql`SELECT * FROM cursos WHERE id LIKE ${id};`
-                console.log(result[0], "AKIIIII")
                 return result[0]
             }
     
@@ -51,7 +50,6 @@ export const crudCurso = () => {
     }
 
     const deletarCurso = async (id) => {
-        console.log(id, "AKIIIII")
         try {
             await sql`DELETE FROM cursos WHERE id=${id};`
 
