@@ -1,22 +1,25 @@
+import { listarCursos, criarCurso, atualizarCurso, deletarCurso } from "../controller/cursos.js"
+
 function viewCursos(app){
-    app.get('/cursos',(require, response)=>{
-        response.send('cursos')
+    app.get('/cursos',(req, res)=>{
+        const response = listarCursos()
+        res.send(response)
     })
 
-    app.post('/cursos',(require, response)=>{
-        response.send('cursos')
+    app.post('/cursos',(req, res)=>{
+        const response = criarCurso(req.body)
+        res.send(response)
     })
 
-    app.put('/cursos',(require, response)=>{
-        response.send('cursos')
+    app.put('/cursos/:id',(req, res)=>{
+        const response = atualizarCurso(req.params.id, req.body)
+        res.send(response)
     })
 
-    app.patch('/cursos',(require, response)=>{
-        response.send('cursos')
-    })
 
-    app.delete('/cursos',(require, response)=>{
-        response.send('cursos')
+    app.delete('/cursos/:id',(req, res)=>{
+        const response = deletarCurso(req.params.id)
+        res.send(response)
     })
 }
 
