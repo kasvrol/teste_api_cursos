@@ -7,9 +7,10 @@ function listarCursos() {
 }
 
 function criarCurso(curso) {
-    const validacaoAtributosCurso = curso.titulo || curso.descricao || curso.temas.length || curso.url
+    const validacaoAtributosCurso = curso.titulo && curso.descricao && curso.temas.length && curso.url
     if(!validacaoAtributosCurso){
-        return "Não é possível criar curso"
+        throw new Error('Erro ao criar cursos com valores inválidos');
+       
     }
 
     curso.id = cursos.length + 1

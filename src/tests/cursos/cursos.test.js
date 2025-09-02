@@ -24,7 +24,7 @@ const cursoEmpreendedorismoDigital = {
 
 
 describe('criar curso', () => {
-  test('O curso deve possuir título,descrição, temas (inovação, tecnologia, marketing, empreendedorismo, agro), URL de imagem ', () => {
+  test('Deve possuir título,descrição, temas (inovação, tecnologia, marketing, empreendedorismo, agro), URL de imagem ', () => {
 
     const curso = criarCurso(cursoAgroNegocio)
     cursoAgroNegocio.id = 1
@@ -33,33 +33,37 @@ describe('criar curso', () => {
   });
 });
 
+describe('criar curso errado', () => {
+  test('Deve retornar erro ao tentar criar um curso sem titulo', () => {
+
+    const cursoInvalido = {...cursoAgroNegocio, titulo:""}
+
+    expect(() => criarCurso(cursoInvalido)).toThrow('Erro ao criar cursos com valores inválidos');
+  });
+});
+
 describe('atualizar curso existente', () => {
-  test('atualizar curso cursoStartupRural apenas com titulo', () => {
+  test('Deve atualizar curso cursoStartupRural apenas com titulo', () => {
   
     criarCurso(cursoStartupRural)
 
     cursoStartupRural.id = 2
     const curso = atualizarCurso(2, {...cursoStartupRural, titulo: 'Startups Rural'})
  
-    console.log(`Curso atualizado na função atualizarCurso`, curso)
-
-
     expect(curso).toEqual({...cursoStartupRural, titulo: 'Startups Rural'});
   });
 });
 
 
 describe('deletar curso', () => {
-  test('deletar curso com id = 2', () => {
+  test('Deve deletar curso com id = 2', () => {
 
     let cursos = listarCursos()
     const cursosSalvos = deletarCurso(2)
 
     cursos = cursos.filter(cursoDeletado => cursoDeletado.id !== 2)
 
-
     expect(cursos).toEqual(cursosSalvos);
 
-   console.log( listarCursos())
   });
 });
