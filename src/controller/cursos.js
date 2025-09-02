@@ -1,5 +1,3 @@
-//Deve ser possível criar, atualizar e excluir um curso.
-
 let cursos = []
 
 function listarCursos() {
@@ -9,17 +7,15 @@ function listarCursos() {
 }
 
 function criarCurso(curso) {
-    /**O curso deve possuir título
-     * descrição
-     * temas (inovação, tecnologia, marketing, empreendedorismo, agro)
-     * URL de imagem ; */
+    const validacaoAtributosCurso = curso.titulo || curso.descricao || curso.temas.length || curso.url
+    if(!validacaoAtributosCurso){
+        return "Não é possível criar curso"
+    }
 
     curso.id = cursos.length + 1
     cursos.push(curso)
 
     return curso
-
-    // return 'Curso adicionado com sucesso'
 }
 
 function atualizarCurso(id, curso) {
