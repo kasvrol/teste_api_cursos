@@ -91,11 +91,11 @@ async function deletarUsuario(id) {
     const isThereUsuario = await crudUsuario().listarUsuarios(id)
 
     if (!isThereUsuario) {
-        return { status: 404, message: "O Usuario não existe!" }
+        return { status: 404, message: "O usuário não existe!" }
     }
 
     await crudUsuario().deletarUsuario(id)
-    return { status: 200, message: "Usuario excluído com sucesso!" }
+    return { status: 200, message: "Usuário deletado com sucesso!" }
 }
 
 export {
