@@ -1,11 +1,23 @@
 import { crudTurma } from "../model/turmas/crudTurma.js"
 
-async function listarTurmas(id) {
+async function listarTurma(id) {
 
     const result = await crudTurma().listarTurmas(id)
 
-    if(!result || !result.length){
+    if(!result){
         return {status: 404, result: "Turma não existe"}
+    }
+
+    return {status: 200, result}
+
+}
+
+async function listarTurmas() {
+
+    const result = await crudTurma().listarTurmas()
+
+    if(!result.length){
+        return {status: 404, result: "Não existem turmas registradas"}
     }
 
     return {status: 200, result}
@@ -49,7 +61,7 @@ async function listarTurmas(id) {
 // }
 
 export {
-    listarTurmas
+    listarTurmas, listarTurma
 }
 
 // criarTurma, atualizarTurma, deletarTurma

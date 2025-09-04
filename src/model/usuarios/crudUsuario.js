@@ -50,10 +50,7 @@ export const crudUsuario = () => {
 
         const id = randomUUID()
         try {
-            await sql`INSERT INTO usuarios (id, nome, email) VALUES (${id}, ${dadosUsuario.nome}, ${dadosUsuario.email});`
-
-
-            const result = await sql`SELECT * FROM usuarios WHERE id LIKE ${id};`
+            const result = await sql`INSERT INTO usuarios (id, nome, email) VALUES (${id}, ${dadosUsuario.nome}, ${dadosUsuario.email}) RETURNING *;`
 
             return result[0]
 
@@ -62,16 +59,10 @@ export const crudUsuario = () => {
         }
     }
 
-    const criarMatricula = async (id, dadosUsuario) => {
-
+    const criarMatricula = async (usuarioId, turmaId) => {
+        const id = randomUUID()
         try {
-
-            await sql`SELECT *.usuarios, *.turmas FROM usuarios WHERE id LIKE ${id};`
-
-            await sql`UPDATE usuarios SET nome=${dadosUsuario.nome}, email=${dadosUsuario.email} WHERE id=${id};`
-
-
-            const result = await sql`SELECT * FROM usuarios WHERE id LIKE ${id};`
+            const result = await sql`INSERT INTO usuarios (id, nome, email) VALUES (${id}, ${usuarioId}, ${turmaId})  RETURNING *;`
 
             return result[0]
 
