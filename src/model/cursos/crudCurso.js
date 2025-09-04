@@ -10,12 +10,58 @@ export const crudCurso = () => {
                 const result = await sql`SELECT * FROM cursos WHERE id LIKE ${id};`
                 return result[0]
             }
-    
+
             return await sql`SELECT * FROM cursos;`
         } catch (error) {
             console.log(error)
-        }        
+        }
     }
+
+    const listarCursoTituloTema = async (query) => {
+        try {
+            const titulo = query.titulo?.replace(/"/g, '') || '';
+            const tema = query.tema?.replace(/"/g, '') || '';
+    
+            const result = await sql`
+                SELECT
+                    c.id AS curso_id,
+                    c.titulo AS curso_titulo,
+                    c.descricao AS curso_descricao,
+                    c.url AS curso_url,
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'turma_id', tur.id,
+                                'turma_titulo', tur.titulo,
+                                'descricao', tur.descricao,
+                                'qtd_vagas', tur.qtd_vagas,
+                                'data_inicio', tur.data_inicio,
+                                'data_fim', tur.data_fim
+                            )
+                        )
+                        FROM turmas tur
+                        WHERE tur.curso_id = c.id AND tur.status = 'disponivel'
+                    ) AS turmas_disponiveis
+                FROM
+                    cursos c
+                WHERE
+                    c.titulo ILIKE ${`%${titulo}%`}
+                    AND c.id IN (
+                        SELECT rtc.curso_id
+                        FROM relacao_temas_cursos rtc
+                        JOIN temas t ON rtc.tema_id = t.id
+                        WHERE t.titulo ILIKE ${`%${tema}%`}
+                        GROUP BY rtc.curso_id
+                    );
+            `;
+
+              
+            return result;
+        } catch (error) {
+            console.log(error)
+        }
+    };
+    
 
     const criarCurso = async (dadosCurso) => {
 
@@ -34,7 +80,7 @@ export const crudCurso = () => {
     }
 
     const atualizarCurso = async (id, dadosCurso) => {
-       
+
         try {
             await sql`UPDATE cursos SET titulo=${dadosCurso.titulo}, descricao=${dadosCurso.descricao}, url=${dadosCurso.url}, tema=${dadosCurso.tema} WHERE id=${id};`
 
@@ -55,9 +101,9 @@ export const crudCurso = () => {
 
         } catch (error) {
             console.log(error)
-        }   
-        
+        }
+
     }
 
-    return { listarCursos, criarCurso, atualizarCurso, deletarCurso }
+    return { listarCursos, listarCursoTituloTema, criarCurso, atualizarCurso, deletarCurso }
 }

@@ -1,8 +1,14 @@
-import { listarCursos, criarCurso, atualizarCurso, deletarCurso } from "../controller/cursos.js"
+import { listarCurso, criarCurso, atualizarCurso, deletarCurso, listarCursoTituloTema } from "../controller/cursos.js"
 
 function viewCursos(app){
-    app.get('/cursos',async (req, res)=>{
-        const response = await listarCursos()
+    app.get('/cursos/:id',async (req, res)=>{
+        const response = await listarCurso(req.params.id)
+       res.status(response.status).send(response.result)
+    })
+
+    app.get('/cursos', async (req, res)=>{
+        const response = await listarCursoTituloTema(req.query)
+        console.log(response.result)
        res.status(response.status).send(response.result)
     })
 
