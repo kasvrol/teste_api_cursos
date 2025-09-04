@@ -1,62 +1,55 @@
-/**Deve ser possível criar, atualizar e excluir uma turma para um curso. 
- * Um curso pode ter múltiplas turmas. 
- */
-let turmas = []
+import { crudTurma } from "../model/turmas/crudTurma.js"
 
-function listarTurmas() {
+async function listarTurmas(id) {
 
-    return turmas
+    const result = await crudTurma().listarTurmas(id)
 
-}
-
-function criarTurma(turma) {
-    /** A turma deve possuir título, descrição, quantidade de
-vagas, status (disponível, encerrado), data de início e data de fim;*/
-
-    turma.id = turmas.length + 1
-    turmas.push(turma)
-
-    return turma
-
-    // return 'turma adicionado com sucesso'
-}
-
-function atualizarTurma(id, turma) {
-    let idturmaRequerido = id - 1
-
-    if (!turmas.length || !turmas[idturmaRequerido]) {
-        return "Não existe turma para atualizar"
+    if(!result || !result.length){
+        return {status: 404, result: "Turma não existe"}
     }
 
-    turmas[idturmaRequerido] = { ...turmas[idturmaRequerido], ...turma }
-
-    // return 'turma atualizado com sucesso'
-
-    return turmas[idturmaRequerido]
+    return {status: 200, result}
 
 }
 
-function deletarTurma(id) {
-    let idturmaRequerido = id - 1
-    if (!turmas.length || !turmas[idturmaRequerido]) {
-        return "Não existe turma para deletar"
-    }
+// async function criarTurma(turma) {
 
-    let todasAsturmas = []
+//     const validacaoAtributosTurma = turma.titulo && turma.descricao && turma.qtdVagas && turma.status && turma.dataInicio && turma.dataFim
+//     if (!validacaoAtributosTurma) {
+//         throw new Error('Erro ao criar turma com valores inválidos');
 
-    turmas.forEach(turma => {
-        if (turma.id !== id) {
-            todosOsturmas.push(turma)
-        }
-    })
+//     }
 
-    turmas = []
+//     const result = await crudTurmas().criarTurma(turma)
 
-    turmas = todasAsturmas
+//     return {status: 201, result}
+// }
 
-    return turmas
-}
+// async function atualizarTurma(id, Turma) {
+//     const isThereTurma = await crudTurmas().listarTurmas(id)
+    
+//     if(!isThereTurma){
+//         return {status: 404, message:"O Turma não existe!"}
+//     }
+
+//     const result = await crudTurmas().atualizarTurma(id, {...isThereTurma, ...Turma})
+
+//     return {status: 200, result}
+// }
+
+// async function deletarTurma(id) {
+//     const isThereTurma = await crudTurmas().listarTurmas(id)
+
+//     if(!isThereTurma){
+//         return {status: 404, message:"O Turma não existe!"}
+//     }
+    
+//     await crudTurmas().deletarTurma(id)
+//     return {status: 200, message:"Turma excluído com sucesso!"}
+// }
 
 export {
-    listarTurmas, criarTurma, atualizarTurma, deletarTurma
+    listarTurmas
 }
+
+// criarTurma, atualizarTurma, deletarTurma

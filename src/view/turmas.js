@@ -1,25 +1,45 @@
-function viewTurmas(app){
-    app.get('/turmas',(require, response)=>{
-        response.send('turmas')
+import { listarTurmas } from "../controller/turmas.js"
+
+function viewUsuarios(app){
+    app.get('/usuarios',async (req, res)=>{
+        const response = await listarTurmas()
+       res.status(response.status).send(response.result)
     })
 
-    app.post('/turmas',(require, response)=>{
-        response.send('turmas')
-    })
+    // app.get('/usuarios/:id',async (req, res)=>{
+    //     console.log("BATEUU")
+    //     const response = await listarUsuario(req.params.id)
+    //    res.status(response.status).send(response.result)
+    // })
 
-    app.put('/turmas',(require, response)=>{
-        response.send('turmas')
-    })
+    // app.post('/usuarios', async (req, res)=>{
+    //     try{
+    //         const response = await criarUsuario(req.body)
+    //         res.status(response.status).send(response.result)
+    //     }catch(error){
+    //         res.status(500).send(error)
+    //     }
+        
+    // })
 
-    app.patch('/turmas',(require, response)=>{
-        response.send('turmas')
-    })
+    // app.put('/usuarios/:id', async (req, res)=>{
+    //     try{
+    //         const response = await matricularUsuarioTurma(req.params.id, req.body.turmaId)
+    //        res.status(response.status).send(response.result)
+    //     }catch(error){
+    //         res.status(500).send(error)
+    //     }
+    // })
 
-    app.delete('/turmas',(require, response)=>{
-        response.send('turmas')
-    })
+
+    // app.delete('/usuarios/:id',(req, res)=>{
+    //     try{
+    //         const response = deletarUsuario(req.params.id)
+    //        res.status(response.status).send(response.result)
+    //     }catch(error){
+    //         res.status(500).send(error)
+    //     }        
+    // })
 }
 
-
-
-export default viewTurmas
+export default viewUsuarios

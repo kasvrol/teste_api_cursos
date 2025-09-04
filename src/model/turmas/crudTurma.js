@@ -1,13 +1,14 @@
 import { randomUUID } from "crypto"
 import { sql } from "../../../main/db.js"
 
-export const crudCurso = () => {
+export const crudTurma = () => {
 
 
-    const listarTurmas = async (id) => {
+    const listarTurmas = async (turmaId) => {
         try {
-            if (id) {
-                const result = await sql`SELECT * FROM turmas WHERE id LIKE ${id};`
+            if (turmaId) {
+                const result = await sql`SELECT * FROM turmas WHERE id LIKE ${turmaId};`
+
                 return result[0]
             }
 
