@@ -1,4 +1,4 @@
-import { listarTurmas, listarTurma, criarTurma, atualizarTurma } from "../controller/turmas.js"
+import { listarTurmas, listarTurma, criarTurma, atualizarTurma, deletarTurma } from "../controller/turmas.js"
 
 function viewUsuarios(app) {
     app.get('/turmas', async (req, res) => {
@@ -40,10 +40,10 @@ function viewUsuarios(app) {
     })
 
 
-    app.delete('/turmas/:id', (req, res) => {
+    app.delete('/turmas/:id', async (req, res) => {
         try {
-            console.log('BATEU')
-            const response = deletarUsuario(req.params.id)
+            const response = await deletarTurma(req.params.id)
+            console.log(response)
             res.status(response.status).send(response.result)
         } catch (error) {
             res.status(500).send(error)

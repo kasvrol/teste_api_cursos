@@ -45,8 +45,11 @@ export const crudTurma = () => {
     }
 
     const deletarTurma = async (id) => {
+        console.log('BATEU 4', id)
         try {
             await sql`DELETE FROM turmas WHERE id=${id};`
+      
+            return true
 
         } catch (error) {
             console.log(error)
