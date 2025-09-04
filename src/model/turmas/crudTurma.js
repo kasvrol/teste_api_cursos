@@ -33,10 +33,9 @@ export const crudTurma = () => {
     const atualizarTurma = async (id, dadosTurma) => {
 
         try {
-            await sql`UPDATE turmas SET titulo=${dadosTurma.titulo}, descricao=${dadosTurma.descricao}, qtd_vagas= ${dadosTurma.qtd_vagas}, status=${dadosTurma.status}, data_inicio=${dadosTurma.data_inicio}, data_fim=${dadosTurma.data_fim} WHERE id=${id};`
 
-            const result = await sql`SELECT * FROM turmas WHERE id LIKE ${id};`
-
+            const result =  await sql`UPDATE turmas SET titulo=${dadosTurma.titulo}, descricao=${dadosTurma.descricao}, qtd_vagas= ${dadosTurma.qtd_vagas}, status=${dadosTurma.status}, data_inicio=${dadosTurma.data_inicio}, data_fim=${dadosTurma.data_fim}, curso_id=${dadosTurma.curso_id} WHERE id=${id} RETURNING *;`
+            
             return result[0]
 
         } catch (error) {

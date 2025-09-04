@@ -44,7 +44,7 @@ async function criarCurso(curso) {
     } 
 
     for(let index=0; index<curso.turmas.length; index++){
-        const turma = await criarTurma({turma: curso.turmas[index], cursoId: cursoCriado.id})
+        const turma = await criarTurma({turma: curso.turmas[index], curso_id: cursoCriado.id})
         turmas.push(turma)
     } 
 
