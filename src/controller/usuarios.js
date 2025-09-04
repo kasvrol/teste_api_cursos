@@ -85,20 +85,6 @@ async function matricularUsuarioTurma(usuarioId, turmaId) {
     } catch (error) {
         console.error("Erro ao buscar dados:", error);
     }
-
-    console.log('Chegou', usuarioId, turmaId)
-
-
-
-
-
-
-    // console.log({ usuario })
-
-
-    // const result = await crudUsuario().atualizarUsuario(usuarioId, turmaId)
-
-    return { status: 200, result }
 }
 
 async function deletarUsuario(id) {

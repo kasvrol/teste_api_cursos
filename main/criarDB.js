@@ -189,7 +189,7 @@ async function seed() {
 
 async function main() {
   try {
-   //await apagarTabelas()
+  await apagarTabelas()
    await criarTabelas();
    await seed();
   } catch (error) {
