@@ -18,15 +18,6 @@ async function apagarTabelas() {
 
 async function criarTabelas() {
   try {
-   
-    // await sql`DROP TABLE IF EXISTS usuarios_turmas;`;
-    // await sql`DROP TABLE IF EXISTS relacao_temas_cursos;`;
-    // await sql`DROP TABLE IF EXISTS turmas;`;
-    // await sql`DROP TABLE IF EXISTS cursos;`;
-    // await sql`DROP TABLE IF EXISTS temas;`;
-    // await sql`DROP TABLE IF EXISTS usuarios;`;
-    // console.log("Tabelas antigas removidas.");
-    
 
     console.log("Iniciando a criação das tabelas...");
 
