@@ -1,5 +1,5 @@
 import { crudCurso } from "../model/cursos/crudCurso.js"
-// import { criarTurma, listarTurmas } from "./turmas.js"
+import { criarTurma } from "./turmas.js"
 
 async function listarCurso(id) {
 
@@ -25,25 +25,30 @@ async function listarCursoTituloTema(query) {
 }
 
 async function criarCurso(curso) {
+    let turmas = []
 
-    const validacaoAtributosCurso = curso.titulo && curso.descricao && curso.tema && curso.url
+    const validacaoAtributosCurso = curso.titulo && curso.descricao && curso.temas.length && curso.url
     if (!validacaoAtributosCurso) {
-        throw new Error('Erro ao criar cursos com valores inválidos');
-
+        return { status: 400, result:'Erro ao criar cursos com valores inválidos'}
     }
 
-    const resultadoCurso = await crudCurso().criarCurso(curso)
+    const cursoCriado = await crudCurso().criarCurso(curso)
 
-    console.log({ resultadoCurso })
+    if(!cursoCriado){
+        return { status: 500, result:'Erro ao criar curso' }    
+    }
 
     if (!curso.turmas) {
-        return { status: 201, result }
 
-    }
+        return { status: 201, result:  cursoCriado}
+    } 
 
-    const resultadoTurma = criarTurma(curso.turmas)
+    for(let index=0; index<curso.turmas.length; index++){
+        const turma = await criarTurma({turma: curso.turmas[index], cursoId: cursoCriado.id})
+        turmas.push(turma)
+    } 
 
-    console.log({ resultadoTurma })
+    const result = {...cursoCriado, turmas: turmas.result}
 
     return { status: 201, result }
 }

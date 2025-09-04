@@ -18,16 +18,12 @@ export const crudTurma = () => {
         }
     }
 
-    const criarTurma = async (dadosTurma) => {
+    const criarTurma = async (dadosTurma, cursoId) => {
 
         const id = randomUUID()
         try {
-            await sql`INSERT INTO turmas (id, titulo, descricao, qtd_vagas, status, data_inicio, data_fim) VALUES (${id}, ${dadosTurma.titulo}, ${dadosTurma.descricao}, ${dadosTurma.qtd_vagas}, ${dadosTurma.status}, ${dadosTurma.data_inicio}, ${dadosTurma.data_fim});`
-
-
-            const result = await sql`SELECT * FROM turmas WHERE id LIKE ${id};`
-
-            return result[0]
+            const turmaCriada = await sql`INSERT INTO turmas (id, titulo, descricao, qtd_vagas, status, data_inicio, data_fim, curso_id) VALUES (${id}, ${dadosTurma.titulo}, ${dadosTurma.descricao}, ${dadosTurma.qtd_vagas}, ${dadosTurma.status}, ${dadosTurma.data_inicio}, ${dadosTurma.data_fim}, ${cursoId}) RETURNING *;`
+            return turmaCriada[0]
 
         } catch (error) {
             console.log(error)

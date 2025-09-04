@@ -17,6 +17,7 @@ async function listarTurmas() {
     const result = await crudTurma().listarTurmas()
 
     if(!result.length){
+
         return {status: 404, result: "Não existem turmas registradas"}
     }
 
@@ -24,18 +25,23 @@ async function listarTurmas() {
 
 }
 
-// async function criarTurma(turma) {
+async function criarTurma({turma, cursoId}) {
 
-//     const validacaoAtributosTurma = turma.titulo && turma.descricao && turma.qtdVagas && turma.status && turma.dataInicio && turma.dataFim
-//     if (!validacaoAtributosTurma) {
-//         throw new Error('Erro ao criar turma com valores inválidos');
+    const validacaoAtributosTurma = turma.titulo && turma.descricao && turma.qtd_vagas && turma.data_inicio && turma.data_fim && cursoId
+    if (!validacaoAtributosTurma) {
 
-//     }
+        return {status: 400, result: 'Erro ao criar turma com valores inválidos'}
 
-//     const result = await crudTurmas().criarTurma(turma)
+    }
+    
+    const result = await crudTurma().criarTurma(turma, cursoId) 
 
-//     return {status: 201, result}
-// }
+    if(!result){
+        return {status: 500, result: "Erro ao criar turma"}
+    }
+
+    return {status: 201, result}
+}
 
 // async function atualizarTurma(id, Turma) {
 //     const isThereTurma = await crudTurmas().listarTurmas(id)
@@ -61,7 +67,7 @@ async function listarTurmas() {
 // }
 
 export {
-    listarTurmas, listarTurma
+    listarTurmas, listarTurma, criarTurma
 }
 
 // criarTurma, atualizarTurma, deletarTurma

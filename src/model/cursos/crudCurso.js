@@ -21,7 +21,7 @@ export const crudCurso = () => {
         try {
             const titulo = query.titulo?.replace(/"/g, '') || '';
             const tema = query.tema?.replace(/"/g, '') || '';
-    
+
             const result = await sql`
                 SELECT
                     c.id AS curso_id,
@@ -55,24 +55,41 @@ export const crudCurso = () => {
                     );
             `;
 
-              
+
             return result;
         } catch (error) {
             console.log(error)
         }
     };
-    
+
 
     const criarCurso = async (dadosCurso) => {
 
-        const id = randomUUID()
+
         try {
-            await sql`INSERT INTO cursos (id, titulo, descricao, url, tema) VALUES (${id}, ${dadosCurso.titulo}, ${dadosCurso.descricao}, ${dadosCurso.url}, ${dadosCurso.tema});`
+            let id = randomUUID()
 
+            const temas = await sql`SELECT * FROM temas;`
+            const filtrarTemas = temas.filter(tema => dadosCurso.temas.includes(tema.titulo))
+   
+            const buscarTemaId = filtrarTemas.map(tema => tema.id)
+  
+            const cursoCriado = await sql`INSERT INTO cursos (id, titulo, descricao, url) VALUES (${id}, ${dadosCurso.titulo}, ${dadosCurso.descricao}, ${dadosCurso.url}) RETURNING *;`
 
-            const result = await sql`SELECT * FROM cursos WHERE id LIKE ${id};`
+            for (let index = 0; index < buscarTemaId.length; index++) {
+                id = randomUUID()
+                await sql`
+                  INSERT INTO relacao_temas_cursos (id, curso_id, tema_id) 
+                  VALUES (
+                    ${randomUUID()}, 
+                    ${cursoCriado[0].id}, 
+                    ${buscarTemaId[index]}
+                  )
+                  ON CONFLICT (curso_id, tema_id) DO NOTHING;
+                `;
+            }
 
-            return result[0]
+            return {...cursoCriado[0], temas: filtrarTemas}
 
         } catch (error) {
             console.log(error)
