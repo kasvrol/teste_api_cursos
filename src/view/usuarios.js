@@ -23,7 +23,7 @@ function viewUsuarios(app){
 
     app.put('/usuarios/:id', async (req, res)=>{
         try{
-            const response = await matricularUsuarioTurma(req.params.id, req.body.turmaId)
+            const response = await matricularUsuarioTurma(req.params.usuario_email, req.body.turma_id)
            res.status(response.status).send(response.result)
         }catch(error){
             res.status(500).send(error)

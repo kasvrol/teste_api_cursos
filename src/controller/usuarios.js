@@ -41,11 +41,11 @@ async function criarUsuario(usuario) {
     return { status: 200, result }
 }
 
-async function matricularUsuarioTurma(usuarioId, turmaId) {
+async function matricularUsuarioTurma(usuarioEmail, turmaId) {
 
     try {
         const [usuario, turma] = await Promise.all([
-            listarUsuario(usuarioId),
+            listarUsuario(usuarioEmail),
             listarTurma(turmaId),
         ]);
 
