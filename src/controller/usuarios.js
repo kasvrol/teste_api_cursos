@@ -6,7 +6,7 @@ async function listarUsuarios() {
 
     const result = await crudUsuario().listarUsuarios()
 
-    if (result.length === 0) {
+    if (result.length === 0 || !result) {
         return { status: 404, result: 'Não existe nenhum usuário cadastrado' }
     }
 
@@ -25,17 +25,20 @@ async function listarUsuario(id) {
     return { status: 200, result }
 }
 
-async function criarUsuario(Usuario) {
+async function criarUsuario(usuario) {
 
-    const validacaoAtributosUsuario = Usuario.titulo && Usuario.descricao && Usuario.tema && Usuario.url
+    const validacaoAtributosUsuario = usuario.nome && usuario.email
+
     if (!validacaoAtributosUsuario) {
-        throw new Error('Erro ao criar Usuarios com valores inválidos');
+        return { status: 400, result: 'Erro ao criar usuarios com valores inválidos' }
 
     }
 
-    const result = await crudUsuario().criarUsuario(Usuario)
+    const result = await crudUsuario().criarUsuario(usuario)
 
-    return { status: 201, result }
+    if (result.status == 409) return { status: result.status, result: result.message }
+
+    return { status: 200, result }
 }
 
 async function matricularUsuarioTurma(usuarioId, turmaId) {
@@ -73,14 +76,16 @@ async function matricularUsuarioTurma(usuarioId, turmaId) {
         const estaMatriculaCurso = usuario.result.turmas_matriculadas.find(turma_matriculada => turma_matriculada.curso_id === curso_id)
 
         if (estaMatriculaCurso) {
-            return { status: 400, result: "Usuário já está matriculado neste curso" }
+            return { status: 409, result: "Usuário já está matriculado neste curso" }
         }
 
         const result = await crudUsuario().criarMatricula(usuarioId, turmaId)
 
-        console.log(result)
+        if (result.status == 409) {
+            return { status: result.status, result: result.message }
+        }
 
-        return { status: 201, result: result }
+        return { status: 201, result }
 
     } catch (error) {
         console.error("Erro ao buscar dados:", error);
@@ -91,11 +96,11 @@ async function deletarUsuario(id) {
     const isThereUsuario = await crudUsuario().listarUsuarios(id)
 
     if (!isThereUsuario) {
-        return { status: 404, message: "O usuário não existe!" }
+        return { status: 404, result: "O usuário não existe!" }
     }
 
     await crudUsuario().deletarUsuario(id)
-    return { status: 200, message: "Usuário deletado com sucesso!" }
+    return { status: 200, result: "Usuário deletado com sucesso!" }
 }
 
 export {

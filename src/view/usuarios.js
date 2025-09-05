@@ -32,10 +32,10 @@ function viewUsuarios(app){
     })
 
 
-    app.delete('/usuarios/:id',(req, res)=>{
+    app.delete('/usuarios/:id', async(req, res)=>{
         try{
-            const response = deletarUsuario(req.params.id)
-           res.status(response.status).send(response.result)
+            const response = await deletarUsuario(req.params.id)
+            res.status(response.status).send(response.result)
         }catch(error){
             res.status(500).send(error)
         }        
