@@ -4,9 +4,9 @@ import { sql } from "../../../main/db.js"
 export const crudUsuario = () => {
 
 
-    const listarUsuarios = async (usuarioId) => {
+    const listarUsuarios = async (email) => {
         try {
-            if (usuarioId) {
+            if (email) {
 
                 const result = await sql`
                 SELECT
@@ -38,14 +38,45 @@ export const crudUsuario = () => {
                 LEFT JOIN
                     cursos c ON t.curso_id = c.id
                 WHERE
-                    u.id = ${usuarioId}
+                    u.email = ${email}
                 GROUP BY
                     u.id, u.nome, u.email;`
 
                 return result[0]
             }
 
-            return await sql`SELECT * FROM usuarios;`
+            return await sql`
+             SELECT
+                    u.id AS usuario_id,
+                    u.nome AS usuario_nome,
+                    u.email AS usuario_email,
+                    COALESCE(
+                    json_agg(
+                        jsonb_build_object(
+                        'turma_id', t.id,
+                        'turma_titulo', t.titulo,
+                        'turma_descricao', t.descricao,
+                        'data_inicio', t.data_inicio,
+                        'data_fim', t.data_fim,
+                        'curso_id', c.id,
+                        'curso_titulo', c.titulo,
+                        'curso_descricao', c.descricao,
+                        'curso_url', c.url
+                        )
+                    ) FILTER (WHERE t.id IS NOT NULL),
+                    '[]'
+                    ) AS turmas_matriculadas
+                FROM
+                    usuarios u
+                LEFT JOIN
+                    usuarios_turmas ut ON u.id = ut.usuario_id
+                LEFT JOIN
+                    turmas t ON ut.turma_id = t.id
+                LEFT JOIN
+                    cursos c ON t.curso_id = c.id
+                GROUP BY
+                    u.id, u.nome, u.email;
+            `
         } catch (error) {
             console.log(error)
             return null
@@ -62,7 +93,7 @@ export const crudUsuario = () => {
 
         } catch (error) {
             console.log(error)
-            return {status: 409, message: "Usuário já existe"}
+            return { status: 409, message: "Usuário já existe" }
         }
     }
 
@@ -76,14 +107,14 @@ export const crudUsuario = () => {
         } catch (error) {
             console.log(error)
 
-            return {status: 409, message: "Usuário já está matriculado na turma"}
+            return { status: 409, message: "Usuário já está matriculado na turma" }
         }
 
     }
 
-    const deletarUsuario = async (id) => {
+    const deletarUsuario = async (email) => {
         try {
-            await sql`DELETE FROM usuarios WHERE id=${id};`
+            await sql`DELETE FROM usuarios WHERE email=${email};`
 
         } catch (error) {
             return null

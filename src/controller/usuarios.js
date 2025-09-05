@@ -6,7 +6,7 @@ async function listarUsuarios() {
 
     const result = await crudUsuario().listarUsuarios()
 
-    if (result.length === 0 || !result) {
+    if (result.length === 0) {
         return { status: 404, result: 'Não existe nenhum usuário cadastrado' }
     }
 
@@ -14,9 +14,9 @@ async function listarUsuarios() {
 
 }
 
-async function listarUsuario(id) {
+async function listarUsuario(email) { 
 
-    const result = await crudUsuario().listarUsuarios(id)
+    const result = await crudUsuario().listarUsuarios(email)
 
     if (!result) {
         return { status: 404, result: 'Usuário não existe' }
@@ -92,14 +92,14 @@ async function matricularUsuarioTurma(usuarioId, turmaId) {
     }
 }
 
-async function deletarUsuario(id) {
-    const isThereUsuario = await crudUsuario().listarUsuarios(id)
+async function deletarUsuario(email) {
+    const isThereUsuario = await crudUsuario().listarUsuarios(email)
 
     if (!isThereUsuario) {
         return { status: 404, result: "O usuário não existe!" }
     }
 
-    await crudUsuario().deletarUsuario(id)
+    await crudUsuario().deletarUsuario(email)
     return { status: 200, result: "Usuário deletado com sucesso!" }
 }
 

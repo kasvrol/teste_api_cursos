@@ -7,7 +7,6 @@ function viewUsuarios(app){
     })
 
     app.get('/usuarios/:id',async (req, res)=>{
-        console.log("BATEUU")
         const response = await listarUsuario(req.params.id)
        res.status(response.status).send(response.result)
     })
