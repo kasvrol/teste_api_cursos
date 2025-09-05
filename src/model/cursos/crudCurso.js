@@ -7,7 +7,37 @@ export const crudCurso = () => {
     const listarCursos = async (id) => {
         try {
             if (id) {
-                const result = await sql`SELECT * FROM cursos WHERE id LIKE ${id};`
+                const result = await sql`
+                 SELECT
+                    c.id AS curso_id,
+                    c.titulo AS curso_titulo,
+                    c.descricao AS curso_descricao,
+                    c.url AS curso_url,
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'turma_id', tur.id,
+                                'turma_titulo', tur.titulo,
+                                'descricao', tur.descricao,
+                                'qtd_vagas', tur.qtd_vagas,
+                                'data_inicio', tur.data_inicio,
+                                'data_fim', tur.data_fim
+                            )
+                        )
+                        FROM turmas tur
+                        WHERE tur.curso_id = c.id AND tur.status = 'disponivel'
+                    ) AS turmas_disponiveis,
+                    (
+                    SELECT json_agg(t.titulo)
+                    FROM relacao_temas_cursos rtc
+                    JOIN temas t ON t.id = rtc.tema_id
+                    WHERE rtc.curso_id = c.id
+                    ) AS temas
+                FROM
+                    cursos c
+                WHERE
+                    c.id ILIKE ${`%${id}%`}
+                `
                 return result[0]
             }
 
@@ -20,7 +50,7 @@ export const crudCurso = () => {
     const listarCursoTituloTema = async (query) => {
         try {
             const titulo = query.titulo?.replace(/"/g, '') || '';
-            const tema = query.tema?.replace(/"/g, '') || '';
+            const temas = query.tema?.replace(/"/g, '') || '';
 
             const result = await sql`
                 SELECT
@@ -41,7 +71,13 @@ export const crudCurso = () => {
                         )
                         FROM turmas tur
                         WHERE tur.curso_id = c.id AND tur.status = 'disponivel'
-                    ) AS turmas_disponiveis
+                    ) AS turmas_disponiveis,
+                    (
+                    SELECT json_agg(t.titulo)
+                    FROM relacao_temas_cursos rtc
+                    JOIN temas t ON t.id = rtc.tema_id
+                    WHERE rtc.curso_id = c.id
+                    ) AS temas
                 FROM
                     cursos c
                 WHERE
@@ -50,7 +86,7 @@ export const crudCurso = () => {
                         SELECT rtc.curso_id
                         FROM relacao_temas_cursos rtc
                         JOIN temas t ON rtc.tema_id = t.id
-                        WHERE t.titulo ILIKE ${`%${tema}%`}
+                        WHERE t.titulo ILIKE ${`%${temas}%`}
                         GROUP BY rtc.curso_id
                     );
             `;
@@ -71,9 +107,9 @@ export const crudCurso = () => {
 
             const temas = await sql`SELECT * FROM temas;`
             const filtrarTemas = temas.filter(tema => dadosCurso.temas.includes(tema.titulo))
-   
+
             const buscarTemaId = filtrarTemas.map(tema => tema.id)
-  
+
             const cursoCriado = await sql`INSERT INTO cursos (id, titulo, descricao, url) VALUES (${id}, ${dadosCurso.titulo}, ${dadosCurso.descricao}, ${dadosCurso.url}) RETURNING *;`
 
             for (let index = 0; index < buscarTemaId.length; index++) {
@@ -89,7 +125,7 @@ export const crudCurso = () => {
                 `;
             }
 
-            return {...cursoCriado[0], temas: filtrarTemas}
+            return { ...cursoCriado[0], temas: filtrarTemas }
 
         } catch (error) {
             console.log(error)
