@@ -7,12 +7,30 @@ export const crudTurma = () => {
     const listarTurmas = async (turmaId) => {
         try {
             if (turmaId) {
-                const result = await sql`SELECT * FROM turmas WHERE id LIKE ${turmaId};`
+                const result = await sql`
+                SELECT 
+                    turmas.*, 
+                    cursos.nome AS curso_nome
+                FROM 
+                        turmas
+                JOIN 
+                    cursos ON turmas.curso_id = cursos.id
+                WHERE 
+                    turmas.id = ${turmaId};
+                `
 
                 return result[0]
             }
 
-            return await sql`SELECT * FROM turmas;`
+            return await sql`
+                SELECT 
+                    turmas.*, 
+                    cursos.nome AS curso_nome
+                FROM 
+                        turmas
+                JOIN 
+                    cursos ON turmas.curso_id = cursos.id;
+                `
         } catch (error) {
             console.log(error)
         }
@@ -34,8 +52,8 @@ export const crudTurma = () => {
 
         try {
 
-            const result =  await sql`UPDATE turmas SET titulo=${dadosTurma.titulo}, descricao=${dadosTurma.descricao}, qtd_vagas= ${dadosTurma.qtd_vagas}, status=${dadosTurma.status}, data_inicio=${dadosTurma.data_inicio}, data_fim=${dadosTurma.data_fim}, curso_id=${dadosTurma.curso_id} WHERE id=${id} RETURNING *;`
-            
+            const result = await sql`UPDATE turmas SET titulo=${dadosTurma.titulo}, descricao=${dadosTurma.descricao}, qtd_vagas= ${dadosTurma.qtd_vagas}, status=${dadosTurma.status}, data_inicio=${dadosTurma.data_inicio}, data_fim=${dadosTurma.data_fim}, curso_id=${dadosTurma.curso_id} WHERE id=${id} RETURNING *;`
+
             return result[0]
 
         } catch (error) {
@@ -48,7 +66,7 @@ export const crudTurma = () => {
         console.log('BATEU 4', id)
         try {
             await sql`DELETE FROM turmas WHERE id=${id};`
-      
+
             return true
 
         } catch (error) {
