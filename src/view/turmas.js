@@ -21,8 +21,9 @@ function viewUsuarios(app) {
 
     })
 
-    app.post('/turmas', async (req, res) => {
+    app.post('/turma', async (req, res) => {
         try {
+
             const response = await criarTurma(req.body)
             res.status(response.status).send(response.result)
         } catch (error) {
@@ -43,7 +44,6 @@ function viewUsuarios(app) {
     app.delete('/turmas/:id', async (req, res) => {
         try {
             const response = await deletarTurma(req.params.id)
-            console.log(response)
             res.status(response.status).send(response.result)
         } catch (error) {
             res.status(500).send(error)

@@ -62,7 +62,6 @@ async function deletarTurma(id) {
     }
 
     const result = await crudTurma().deletarTurma(id)
-    console.log(result)
 
     if (result) {
         return { status: 200, result: "Turma deletada com sucesso!" }
