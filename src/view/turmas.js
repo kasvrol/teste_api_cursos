@@ -3,7 +3,7 @@ import { listarTurmas, listarTurma, criarTurma, atualizarTurma, deletarTurma } f
 function viewUsuarios(app) {
     app.get('/turmas', async (req, res) => {
         try {
-            const response = await listarTurma()
+            const response = await listarTurmas()
             res.status(response.status).send(response.result)
         } catch (error) {
             res.status(500).send(error)
@@ -13,7 +13,7 @@ function viewUsuarios(app) {
 
     app.get('/turmas/:id', async (req, res) => {
         try {
-            const response = await listarTurmas(req.params.id)
+            const response = await listarTurma(req.params.id)
             res.status(response.status).send(response.result)
         } catch (error) {
             res.status(500).send(error)
