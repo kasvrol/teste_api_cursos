@@ -49,8 +49,12 @@ export const crudCurso = () => {
 
     const listarCursoTituloTema = async (query) => {
         try {
-            const titulo = query.titulo;
-            const temas = query.temas ? query.temas.split(',') : [];
+            const temas = query.temas ? query.temas.replace(/^"+|"+$/g, '').trim().split(',') : [];
+            let titulo = query.titulo
+
+            if (titulo) {
+                titulo = titulo.replace(/^"+|"+$/g, '').trim();
+            }
             const result = await sql`
               SELECT
                 c.id AS curso_id,
@@ -58,7 +62,7 @@ export const crudCurso = () => {
                 c.descricao AS curso_descricao,
                 c.url AS curso_url,
                 (
-                  SELECT json_agg(
+                  SELECT COALESCE(json_agg(
                     json_build_object(
                       'turma_id', tur.id,
                       'turma_titulo', tur.titulo,
@@ -67,25 +71,27 @@ export const crudCurso = () => {
                       'data_inicio', tur.data_inicio,
                       'data_fim', tur.data_fim
                     )
-                  )
+                  ), '[]'::json)
                   FROM turmas tur
                   WHERE tur.curso_id = c.id AND tur.status = 'disponivel'
                 ) AS turmas_disponiveis,
                 (
-                  SELECT json_agg(t.titulo)
+                  SELECT COALESCE(json_agg(t.titulo), '[]'::json)
                   FROM relacao_temas_cursos rtc
                   JOIN temas t ON t.id = rtc.tema_id
                   WHERE rtc.curso_id = c.id
                 ) AS temas
               FROM cursos c
-              WHERE c.titulo ILIKE ${`%${titulo}%`}
+              ${titulo ? sql`WHERE c.titulo ILIKE ${'%' + titulo + '%'}` : sql``}
             `;
 
             if (temas.length) {
-                
-               return result.filter(curso =>
-                    curso.temas && curso.temas.some(tema => temas.includes(tema))
+                console.log(temas)
+
+                const response = result.filter(curso => curso.temas.length && curso.temas.some(tema => temas.includes(tema))
                 );
+
+                return response
             }
 
             return result
@@ -135,28 +141,28 @@ export const crudCurso = () => {
             await sql`UPDATE cursos SET titulo=${dadosCurso.titulo}, descricao=${dadosCurso.descricao}, url=${dadosCurso.url} WHERE id=${id} RETURNING *;`
 
             if (dadosCurso.temas.length) {
-               
+
                 await sql`
                 DELETE FROM relacao_temas_cursos WHERE curso_id = ${id};`
 
-                const temas = await sql`SELECT * FROM temas;`               
+                const temas = await sql`SELECT * FROM temas;`
 
                 const filtrarTemas = temas.filter(tema => dadosCurso.temas.includes(tema.titulo))
-             
+
                 const buscarTemaId = filtrarTemas.map(tema => tema.id)
-            
+
                 for (let index = 0; index < buscarTemaId.length; index++) {
-                    id = randomUUID()
                     await sql`
                       INSERT INTO relacao_temas_cursos (id, curso_id, tema_id) 
                       VALUES (
                         ${randomUUID()}, 
-                        ${id}, 
+                        ${id}, -- aqui é o id do curso, não sobrescreva
                         ${buscarTemaId[index]}
                       )
                       ON CONFLICT (curso_id, tema_id) DO NOTHING;
                     `;
                 }
+                
 
             }
 
