@@ -60,9 +60,9 @@ async function atualizarCurso(id, curso) {
         return { status: 404, message: "O curso não existe!" }
     }
 
-    const result = await crudCurso().atualizarCurso(id, { ...isThereCurso, ...curso })
+    await crudCurso().atualizarCurso(id, { ...isThereCurso, ...curso })
 
-    return { status: 200, result }
+    return { status: 200, result:"Curso atualizado com sucesso" }
 }
 
 async function deletarCurso(id) {

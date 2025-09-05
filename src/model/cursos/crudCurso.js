@@ -50,7 +50,7 @@ export const crudCurso = () => {
     const listarCursoTituloTema = async (query) => {
         try {
             const titulo = query.titulo;
-            const temas = query.temas? query.temas.split(',') : [];
+            const temas = query.temas ? query.temas.split(',') : [];
             const result = await sql`
               SELECT
                 c.id AS curso_id,
@@ -82,8 +82,9 @@ export const crudCurso = () => {
             `;
 
             if (temas.length) {
-                return result.filter(curso =>
-                    curso.temas.some(tema => temas.includes(tema))
+                
+               return result.filter(curso =>
+                    curso.temas && curso.temas.some(tema => temas.includes(tema))
                 );
             }
 
@@ -131,10 +132,33 @@ export const crudCurso = () => {
     const atualizarCurso = async (id, dadosCurso) => {
 
         try {
-            await sql`UPDATE cursos SET titulo=${dadosCurso.titulo}, descricao=${dadosCurso.descricao}, url=${dadosCurso.url} WHERE id=${id};`
+            await sql`UPDATE cursos SET titulo=${dadosCurso.titulo}, descricao=${dadosCurso.descricao}, url=${dadosCurso.url} WHERE id=${id} RETURNING *;`
 
+            if (dadosCurso.temas.length) {
+               
+                await sql`
+                DELETE FROM relacao_temas_cursos WHERE curso_id = ${id};`
 
-            const result = await sql`SELECT * FROM cursos WHERE id LIKE ${id};`
+                const temas = await sql`SELECT * FROM temas;`               
+
+                const filtrarTemas = temas.filter(tema => dadosCurso.temas.includes(tema.titulo))
+             
+                const buscarTemaId = filtrarTemas.map(tema => tema.id)
+            
+                for (let index = 0; index < buscarTemaId.length; index++) {
+                    id = randomUUID()
+                    await sql`
+                      INSERT INTO relacao_temas_cursos (id, curso_id, tema_id) 
+                      VALUES (
+                        ${randomUUID()}, 
+                        ${id}, 
+                        ${buscarTemaId[index]}
+                      )
+                      ON CONFLICT (curso_id, tema_id) DO NOTHING;
+                    `;
+                }
+
+            }
 
             return result[0]
 
