@@ -169,7 +169,6 @@ const options = {
       },
     },
   },
-  // Caminho para os arquivos que contêm as anotações da API
   apis: ['./view/*.js'],
 };
 
