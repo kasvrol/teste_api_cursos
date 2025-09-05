@@ -49,50 +49,46 @@ export const crudCurso = () => {
 
     const listarCursoTituloTema = async (query) => {
         try {
-            const titulo = query.titulo?.replace(/"/g, '') || '';
-            const temas = query.tema?.replace(/"/g, '') || '';
-
+            const titulo = query.titulo;
+            const temas = query.temas? query.temas.split(',') : [];
             const result = await sql`
-                SELECT
-                    c.id AS curso_id,
-                    c.titulo AS curso_titulo,
-                    c.descricao AS curso_descricao,
-                    c.url AS curso_url,
-                    (
-                        SELECT json_agg(
-                            json_build_object(
-                                'turma_id', tur.id,
-                                'turma_titulo', tur.titulo,
-                                'descricao', tur.descricao,
-                                'qtd_vagas', tur.qtd_vagas,
-                                'data_inicio', tur.data_inicio,
-                                'data_fim', tur.data_fim
-                            )
-                        )
-                        FROM turmas tur
-                        WHERE tur.curso_id = c.id AND tur.status = 'disponivel'
-                    ) AS turmas_disponiveis,
-                    (
-                    SELECT json_agg(t.titulo)
-                    FROM relacao_temas_cursos rtc
-                    JOIN temas t ON t.id = rtc.tema_id
-                    WHERE rtc.curso_id = c.id
-                    ) AS temas
-                FROM
-                    cursos c
-                WHERE
-                    c.titulo ILIKE ${`%${titulo}%`}
-                    AND c.id IN (
-                        SELECT rtc.curso_id
-                        FROM relacao_temas_cursos rtc
-                        JOIN temas t ON rtc.tema_id = t.id
-                        WHERE t.titulo ILIKE ${`%${temas}%`}
-                        GROUP BY rtc.curso_id
-                    );
+              SELECT
+                c.id AS curso_id,
+                c.titulo AS curso_titulo,
+                c.descricao AS curso_descricao,
+                c.url AS curso_url,
+                (
+                  SELECT json_agg(
+                    json_build_object(
+                      'turma_id', tur.id,
+                      'turma_titulo', tur.titulo,
+                      'descricao', tur.descricao,
+                      'qtd_vagas', tur.qtd_vagas,
+                      'data_inicio', tur.data_inicio,
+                      'data_fim', tur.data_fim
+                    )
+                  )
+                  FROM turmas tur
+                  WHERE tur.curso_id = c.id AND tur.status = 'disponivel'
+                ) AS turmas_disponiveis,
+                (
+                  SELECT json_agg(t.titulo)
+                  FROM relacao_temas_cursos rtc
+                  JOIN temas t ON t.id = rtc.tema_id
+                  WHERE rtc.curso_id = c.id
+                ) AS temas
+              FROM cursos c
+              WHERE c.titulo ILIKE ${`%${titulo}%`}
             `;
 
+            if (temas.length) {
+                return result.filter(curso =>
+                    curso.temas.some(tema => temas.includes(tema))
+                );
+            }
 
-            return result;
+            return result
+
         } catch (error) {
             console.log(error)
         }
