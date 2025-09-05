@@ -1,11 +1,16 @@
 import postgres from "postgres"
 import "dotenv/config"
 
-const { PG_HOST, PG_USER, PG_PASSWORD, PG_DATABASE } = process.env
+const { POSTGRES_HOST, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB } = process.env
 
-if (!PG_PASSWORD || !PG_USER || !PG_HOST || !PG_DATABASE) {
+if (!POSTGRES_PASSWORD || !POSTGRES_USER || !POSTGRES_HOST || !POSTGRES_DB) {
     throw new Error("Por favor, defina todas as variáveis de ambiente necessárias no arquivo .env");
 }
 
-const urlBD = `postgresql://${PG_USER}:${PG_PASSWORD}@${PG_HOST}/${PG_DATABASE}`
-export const sql = postgres(urlBD)
+export const sql = postgres({
+    host: process.env.POSTGRES_HOST, 
+    port: 5432,
+    database: process.env.POSTGRES_DB,
+    username: process.env.POSTGRES_USER,
+    password: process.env.POSTGRES_PASSWORD
+  });
