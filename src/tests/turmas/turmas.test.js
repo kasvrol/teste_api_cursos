@@ -1,65 +1,43 @@
 import {describe, expect, test} from '@jest/globals';
-import { listarTurmas, criarTurma, atualizarTurma, deletarTurma} from '../../controller/turmas.js';
+import { criarTurma, listarTurma, deletarTurma } from "../controllers/turmas.js";
+import { criarCurso } from "../controllers/cursos.js";
 
-const turma1 = {
-  titulo: "Turma A - Desenvolvimento Web",
-  descricao: "Turma voltada para iniciantes em programação web.",
-  quantidadeVagas: 30,
-  status: "disponível",
-  dataInicio: "2025-09-15",
-  dataFim: "2025-12-15"
-};
+describe("Testes de Turmas", () => {
+  let turmaCriada = null;
+  let cursoCriado = null;
 
-const turma2 = {
-  titulo: "Turma B - Empreendedorismo no Agro",
-  descricao: "Foco em inovação e negócios no setor agropecuário.",
-  quantidadeVagas: 25,
-  status: "encerrado",
-  dataInicio: "2025-05-01",
-  dataFim: "2025-08-01"
-};
-
-const turma3 = {
-  titulo: "Turma C - Computação em Nuvem",
-  descricao: "Curso técnico sobre uso de cloud computing para empresas.",
-  quantidadeVagas: 20,
-  status: "disponível",
-  dataInicio: "2025-10-10",
-  dataFim: "2026-01-10"
-};
-
-
-
-describe('criar turma', () => {
-  test('A turma deve possuir título, descrição, quantidade devagas, status (disponível, encerrado), data de início e data de fim', () => {
-
-    const turmaCriada = criarTurma(turma1)
-    turma1.id = 1
-   
-    expect(turmaCriada).toEqual(turma1);
+  beforeAll(async () => {
+    const curso = {
+      titulo: "Curso para Turmas",
+      descricao: "Curso com várias turmas",
+      url: "https://meucurso.com/turmas",
+      temas: ["agro", "tecnologia"]
+    };
+    cursoCriado = (await criarCurso(curso)).result;
   });
-});
 
-describe('atualizar turma existente', () => {
-  test('atualizar turma turma1 apenas com titulo', () => {
-  
-    const turma1Atualizada = atualizarTurma(1, {...turma1, titulo: 'Desenvolvimento Web'})
- 
-    expect(turma1Atualizada).toEqual( {...turma1, titulo: 'Desenvolvimento Web'});
+  it("deve criar uma turma válida", async () => {
+    const turma = {
+      titulo: "Turma Teste Jest",
+      descricao: "Turma criada via teste",
+      qtd_vagas: 15,
+      data_inicio: "2025-10-01T00:00:00Z",
+      data_fim: "2025-11-01T00:00:00Z"
+    };
+
+    const response = await criarTurma({ turma, curso_id: cursoCriado.id });
+    expect(response.status).toBe(201);
+    turmaCriada = response.result;
   });
-});
 
+  it("deve retornar uma turma pelo ID", async () => {
+    const response = await listarTurma(turmaCriada.id);
+    expect(response.status).toBe(200);
+    expect(response.result.id).toBe(turmaCriada.id);
+  });
 
-describe('deletar turma', () => {
-  test('deletar turma com id = 1', () => {
-
-    let listarTodasTurmas = listarTurmas()
-    const turmasSalvas = deletarTurma(1)
-
-    listarTodasTurmas = listarTodasTurmas.filter(cursoDeletado => cursoDeletado.id !== 1)
-
-
-    expect(listarTodasTurmas).toEqual(turmasSalvas);
-
+  it("deve deletar uma turma", async () => {
+    const response = await deletarTurma(turmaCriada.id);
+    expect(response.status).toBe(200);
   });
 });

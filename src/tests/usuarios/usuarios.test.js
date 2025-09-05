@@ -1,48 +1,78 @@
 import {describe, expect, test} from '@jest/globals';
-import {listarUsuarios, criarUsuario, atualizarUsuario, deletarUsuario} from '../../controller/usuarios.js';
+import { criarUsuario, listarUsuario, deletarUsuario, matricularUsuarioTurma } from "../controllers/usuarios.js";
+import { criarCurso } from "../controllers/cursos.js";
+import { criarTurma } from "../controllers/turmas.js";
 
-const usuarioExemplo1 = {
-  nome: "João da Silva",
-  email: "joao.silva@email.com"
-};
+describe("Testes de Usuários", () => {
+  let usuarioCriado = null;
 
-const usuarioExemplo2 = {
-  nome: "Maria da Silva",
-  email: "maria.silva@email.com"
-};
+  it("deve criar um usuário válido", async () => {
+    const usuario = {
+      nome: "Usuário Teste",
+      email: `usuario${Date.now()}@exemplo.com`
+    };
 
-describe('criar usuario', () => {
-  test('O curso deve possuir nome e email', () => {
+    const response = await criarUsuario(usuario);
+    expect(response.status).toBe(200);
+    usuarioCriado = response.result;
+  });
 
-    const usuario = criarUsuario(usuarioExemplo1)
-    usuarioExemplo1.id = 1
-   
-    expect(usuario).toEqual(usuarioExemplo1);
+  it("deve listar um usuário pelo ID", async () => {
+    const response = await listarUsuario(usuarioCriado.id);
+    expect(response.status).toBe(200);
+    expect(response.result.id).toBe(usuarioCriado.id);
+  });
+
+  it("deve deletar um usuário", async () => {
+    const response = await deletarUsuario(usuarioCriado.id);
+    expect(response.status).toBe(200);
   });
 });
 
-describe('atualizar usuario existente', () => {
-  test('atualizar usuario usuarioExemplo1 apenas com segundo nome', () => {
-  
-    usuarioExemplo1.id = 1
-    const usuario = atualizarUsuario(1, {...usuarioExemplo1, titulo: 'João Eustáquio da Silva'})
- 
-    expect(usuario).toEqual({...usuarioExemplo1, titulo: 'João Eustáquio da Silva'});
+
+
+describe("Testes de Matrícula de Usuários em Turmas", () => {
+  let usuario = null;
+  let turma = null;
+
+  beforeAll(async () => {
+    const userResp = await criarUsuario({
+      nome: "Aluno Matricula",
+      email: `matricula${Date.now()}@teste.com`
+    });
+    usuario = userResp.result;
+
+    const curso = {
+      titulo: `Curso Matricula ${Date.now()}`,
+      descricao: "Curso com matrícula ativa",
+      url: "https://meucurso.com/matricula",
+      temas: ["empreendedorismo", "inovação"]
+    };
+
+    const cursoCriado = (await criarCurso(curso)).result;
+
+    const turmaResp = await criarTurma({
+      curso_id: cursoCriado.id,
+      turma: {
+        titulo: "Turma Matricula",
+        descricao: "Turma para testes de matrícula",
+        qtd_vagas: 10,
+        data_inicio: "2025-09-01T00:00:00Z",
+        data_fim: "2025-12-01T00:00:00Z"
+      }
+    });
+
+    turma = turmaResp.result;
   });
-});
 
+  it("deve matricular um usuário em uma turma", async () => {
+    const response = await matricularUsuarioTurma(usuario.id, turma.id);
+    expect(response.status).toBe(201);
+  });
 
-describe('deletar usuario existente', () => {
-  test('deletar usuario com id = 2', () => {
-    criarUsuario(usuarioExemplo2)
-    let usuarios = listarUsuarios()
-    const usuariosSalvos = deletarUsuario(2)
-
-    usuarios = usuarios.filter(usuarioDeletado => usuarioDeletado.id !== 2)
-
-
-    expect(usuarios).toEqual(usuariosSalvos);
-
-   console.log( listarUsuarios())
+  it("não deve permitir matrícula repetida no mesmo curso", async () => {
+    const response = await matricularUsuarioTurma(usuario.id, turma.id);
+    expect(response.status).toBe(409);
+    expect(response.result).toBe("Usuário já está matriculado neste curso");
   });
 });

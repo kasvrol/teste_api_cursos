@@ -1,6 +1,7 @@
 import express from "express"
-import rotas from './src/view/index.js'
+import rotas from './view/index.js'
 import cors from 'cors';
+import setupSwagger from '../swaggerConfig.js';
 
 const app = express()
 
@@ -16,6 +17,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(cors());
 
+setupSwagger(app);
 rotas(app)
 
 
