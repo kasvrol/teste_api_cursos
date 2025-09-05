@@ -1,5 +1,6 @@
 import express from "express"
 import rotas from './src/view/index.js'
+import cors from 'cors';
 
 const app = express()
 
@@ -12,6 +13,8 @@ app.listen(PORT, ()=>{
 app.use(express.json());
 
 app.use(express.urlencoded({ extended: true }));
+
+app.use(cors());
 
 rotas(app)
 
