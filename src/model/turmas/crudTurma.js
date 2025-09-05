@@ -10,7 +10,7 @@ export const crudTurma = () => {
                 const result = await sql`
                 SELECT 
                     turmas.*, 
-                    cursos.nome AS curso_nome
+                    cursos.titulo AS curso_nome
                 FROM 
                         turmas
                 JOIN 
@@ -25,7 +25,7 @@ export const crudTurma = () => {
             return await sql`
                 SELECT 
                     turmas.*, 
-                    cursos.nome AS curso_nome
+                    cursos.titulo AS curso_nome
                 FROM 
                         turmas
                 JOIN 
