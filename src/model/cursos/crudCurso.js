@@ -131,7 +131,7 @@ export const crudCurso = () => {
     const atualizarCurso = async (id, dadosCurso) => {
 
         try {
-            await sql`UPDATE cursos SET titulo=${dadosCurso.titulo}, descricao=${dadosCurso.descricao}, url=${dadosCurso.url}, tema=${dadosCurso.tema} WHERE id=${id};`
+            await sql`UPDATE cursos SET titulo=${dadosCurso.titulo}, descricao=${dadosCurso.descricao}, url=${dadosCurso.url} WHERE id=${id};`
 
 
             const result = await sql`SELECT * FROM cursos WHERE id LIKE ${id};`
