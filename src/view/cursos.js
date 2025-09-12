@@ -52,7 +52,7 @@ function viewCursos(app){
      * - in: query
      * name: temas
      * schema:
-     * type: string
+     * type: array<string>
      * description: Filtrar por temas, separados por vírgula (ex: tecnologia,inovação)
      * responses:
      * 200:
@@ -104,12 +104,14 @@ function viewCursos(app){
      * qtd_vagas: { type: integer }
      * data_inicio: { type: string, format: date-time }
      * data_fim: { type: string, format: date-time }
+     * status: { type: string }
      * example:
      * titulo: "Curso de NodeJS Avançado"
      * descricao: "Aprenda a construir APIs robustas."
      * url: "http://example.com/nodejs"
      * temas: ["tecnologia", "inovação"]
-     * turmas: []
+     * turmas: [{titulo: "Curso de NodeJS Avançado - Abril", descricao: "Aprenda a construir APIs robustas em abril.", qtd_vagas: 20, data_inicio:"2025-04-01", data_fim:"2025-05-02", status:"disponivel"}
+     * temas: ["tecnologia", "inovação"]}]
      * responses:
      * 201:
      * description: Curso criado com sucesso
@@ -138,6 +140,7 @@ function viewCursos(app){
      * format: uuid
      * required: true
      * description: ID do curso a ser atualizado
+     * turmas: [{titulo: "Curso de NodeJS Avançado - Abril", descricao: "Aprenda a construir APIs robustas em abril.", qtd_vagas: 20, data_inicio:"2025-04-01", data_fim:"2025-05-02", status:"disponivel"}]
      * requestBody:
      * required: true
      * content:

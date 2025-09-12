@@ -119,6 +119,7 @@ function viewTurmas(app) {
      * schema:
      * type: string
      * format: uuid
+     * turma: {titulo: "Curso de NodeJS Avançado - Abril", descricao: "Aprenda a construir APIs robustas em abril.", qtd_vagas: 20, data_inicio:"2025-04-01", data_fim:"2025-05-02", status:"disponivel"}
      * required: true
      * description: ID da turma
      * requestBody:

@@ -8,10 +8,10 @@ formato JSON e permita o gerenciamento de cursos, turmas e usuários.
 ## Ferramentas
 
 - node v22.19.0;
-- jest v;
-- postman v;
-- swagger v;
-- docker v;
+- jest v30.1.2
+- postman
+- swagger v6.2.8
+- docker v28.4.0
 
 ## Organização do projeto
 

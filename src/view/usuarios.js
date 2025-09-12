@@ -155,7 +155,7 @@ function viewUsuarios(app){
      * 404:
      * description: Usuário não encontrado
      */
-    app.delete('/usuarios/:id', async(req, res)=>{ // A rota usa :id mas o controller trata como e-mail
+    app.delete('/usuarios/:id', async(req, res)=>{
         try{
             const response = await deletarUsuario(req.params.id)
             res.status(response.status).send(response.result)
