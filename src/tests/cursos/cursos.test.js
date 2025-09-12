@@ -1,5 +1,5 @@
 import { describe, expect, test } from '@jest/globals';
-import { criarCurso, listarCurso, deletarCurso } from "../controllers/cursos.js";
+import { criarCurso, listarCurso, deletarCurso } from "../../controller/cursos.js";
 
 describe("Testes de Curso", () => {
   let cursoCriado = null;
@@ -21,7 +21,7 @@ describe("Testes de Curso", () => {
   it("deve retornar curso pelo ID", async () => {
     const response = await listarCurso(cursoCriado.id);
     expect(response.status).toBe(200);
-    expect(response.result.id).toBe(cursoCriado.id);
+    expect(response.result.id).toBe(cursoCriado.curso_id);
   });
 
   it("deve deletar um curso com sucesso", async () => {
