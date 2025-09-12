@@ -42,11 +42,10 @@ async function criarUsuario(usuario) {
 }
 
 async function matricularUsuarioTurma(usuarioEmail, turmaId) {
-
     try {
         const [usuario, turma] = await Promise.all([
             listarUsuario(usuarioEmail),
-            listarTurma(turmaId),
+            listarTurma(turmaId.turma_id),
         ]);
 
         if (usuario.status === 404) {
@@ -58,6 +57,7 @@ async function matricularUsuarioTurma(usuarioEmail, turmaId) {
         const dataInicioTurma = dayjs(turma.result?.data_inicio)
         const comparacaoDataFimTurma = dataHoje.isAfter(dataFimTurma, 'day') || turma.result?.status !== 'disponivel'
         const comparacaoDataInicioTurma = dataHoje.isBefore(dataInicioTurma, 'day')
+
 
         if (turma.status === 404 || comparacaoDataFimTurma || comparacaoDataInicioTurma) {
             let result = comparacaoDataInicioTurma ? "A turma ainda não iniciou" : "A turma está encerrada"
@@ -75,11 +75,13 @@ async function matricularUsuarioTurma(usuarioEmail, turmaId) {
 
         const estaMatriculaCurso = usuario.result.turmas_matriculadas.find(turma_matriculada => turma_matriculada.curso_id === curso_id)
 
+
         if (estaMatriculaCurso) {
             return { status: 409, result: "Usuário já está matriculado neste curso" }
         }
 
-        const result = await crudUsuario().criarMatricula(usuario.result.id, turmaId)
+   
+        const result = await crudUsuario().criarMatricula(usuario.result.usuario_id, turmaId.turma_id)
 
         if (result.status == 409) {
             return { status: result.status, result: result.message }

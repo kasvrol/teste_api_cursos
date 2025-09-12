@@ -126,9 +126,9 @@ function viewUsuarios(app){
      * 409:
      * description: Conflito - Usuário já está matriculado neste curso ou nesta turma
      */
-    app.put('/usuarios/:id', async (req, res)=>{ // A rota usa :id mas o controller trata como e-mail
+    app.put('/usuarios/:email', async (req, res)=>{ 
         try{
-            const response = await matricularUsuarioTurma(req.params.id, req.body.turma_id)
+            const response = await matricularUsuarioTurma(req.params.email, req.body)
            res.status(response.status).send(response.result)
         }catch(error){
             res.status(500).send(error)
