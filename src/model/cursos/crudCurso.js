@@ -21,7 +21,8 @@ export const crudCurso = () => {
                                 'descricao', tur.descricao,
                                 'qtd_vagas', tur.qtd_vagas,
                                 'data_inicio', tur.data_inicio,
-                                'data_fim', tur.data_fim
+                                'data_fim', tur.data_fim,
+                                'status', tur.status
                             )
                         )
                         FROM turmas tur
@@ -69,6 +70,7 @@ export const crudCurso = () => {
                       'descricao', tur.descricao,
                       'qtd_vagas', tur.qtd_vagas,
                       'data_inicio', tur.data_inicio,
+                      'status', tur.status,
                       'data_fim', tur.data_fim
                     )
                   ), '[]'::json)
@@ -138,12 +140,13 @@ export const crudCurso = () => {
     const atualizarCurso = async (id, dadosCurso) => {
 
         try {
-            await sql`UPDATE cursos SET titulo=${dadosCurso.titulo}, descricao=${dadosCurso.descricao}, url=${dadosCurso.url} WHERE id=${id} RETURNING *;`
+           const curso = await sql`UPDATE cursos SET titulo=${dadosCurso.titulo}, descricao=${dadosCurso.descricao}, url=${dadosCurso.url} WHERE id=${id} RETURNING *;`
 
             if (dadosCurso.temas.length) {
 
                 await sql`
                 DELETE FROM relacao_temas_cursos WHERE curso_id = ${id};`
+                
 
                 const temas = await sql`SELECT * FROM temas;`
 
@@ -156,17 +159,15 @@ export const crudCurso = () => {
                       INSERT INTO relacao_temas_cursos (id, curso_id, tema_id) 
                       VALUES (
                         ${randomUUID()}, 
-                        ${id}, -- aqui é o id do curso, não sobrescreva
+                        ${id},
                         ${buscarTemaId[index]}
                       )
                       ON CONFLICT (curso_id, tema_id) DO NOTHING;
                     `;
                 }
 
-
             }
-
-            return result[0]
+            return curso[0]
 
         } catch (error) {
             console.log(error)

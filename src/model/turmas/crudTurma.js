@@ -49,7 +49,7 @@ export const crudTurma = () => {
     }
 
     const atualizarTurma = async (id, dadosTurma) => {
-
+        
         try {
 
             const result = await sql`UPDATE turmas SET titulo=${dadosTurma.titulo}, descricao=${dadosTurma.descricao}, qtd_vagas= ${dadosTurma.qtd_vagas}, status=${dadosTurma.status}, data_inicio=${dadosTurma.data_inicio}, data_fim=${dadosTurma.data_fim}, curso_id=${dadosTurma.curso_id} WHERE id=${id} RETURNING *;`
