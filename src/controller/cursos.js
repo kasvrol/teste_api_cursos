@@ -65,14 +65,12 @@ async function atualizarCurso(id, curso) {
     if(curso.turmas){
         for(let index=0; index<curso.turmas.length; index++){
             let turma
-
-            console.log(curso.turmas[index])
+        
             
             if(curso.turmas[index].id){
-                turma = await atualizarTurma({id:curso.turmas[index].id ,turma: curso.turmas[index]})
+                turma = await atualizarTurma(curso.turmas[index].id, curso.turmas[index])
             }else{
-                console.log('index',curso.turmas[index])
-                turma = await criarTurma({turma: curso.turmas[index], curso_id: id})
+                turma = await criarTurma({turma:curso.turmas[index],curso_id: id})
             }
             
             turmas.push(turma)

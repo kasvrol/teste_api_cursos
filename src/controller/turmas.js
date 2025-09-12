@@ -44,11 +44,13 @@ async function criarTurma({ turma, curso_id }) {
 }
 
 async function atualizarTurma(id, turma) {
+
     const isThereTurma = await crudTurma().listarTurmas(id)
 
     if (!isThereTurma) {
         return { status: 404, result: "A turma não existe!" }
     }
+
     const result = await crudTurma().atualizarTurma(id, { ...isThereTurma, ...turma })
 
     return { status: 200, result }
