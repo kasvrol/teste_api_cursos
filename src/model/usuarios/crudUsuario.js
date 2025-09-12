@@ -8,6 +8,8 @@ export const crudUsuario = () => {
         try {
             if (email) {
 
+                console.log(email, "email")
+
                 const result = await sql`
                 SELECT
                     u.id AS usuario_id,
@@ -38,7 +40,7 @@ export const crudUsuario = () => {
                 LEFT JOIN
                     cursos c ON t.curso_id = c.id
                 WHERE
-                    u.email = ${email}
+                    u.email ILIKE ${'%' + email + '%'}
                 GROUP BY
                     u.id, u.nome, u.email;`
 
