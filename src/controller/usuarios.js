@@ -16,7 +16,7 @@ async function listarUsuarios() {
 
 async function listarUsuario(email) { 
 
-    const result = await crudUsuario().listarUsuarios(email)
+    const result = await crudUsuario().listarUsuarios(email.toLowerCase())
 
     if (!result) {
         return { status: 404, result: 'Usuário não existe' }
@@ -79,7 +79,7 @@ async function matricularUsuarioTurma(usuarioEmail, turmaId) {
             return { status: 409, result: "Usuário já está matriculado neste curso" }
         }
 
-        const result = await crudUsuario().criarMatricula(usuarioId, turmaId)
+        const result = await crudUsuario().criarMatricula(usuario.result.id, turmaId)
 
         if (result.status == 409) {
             return { status: result.status, result: result.message }

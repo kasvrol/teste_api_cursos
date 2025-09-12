@@ -52,8 +52,8 @@ function viewUsuarios(app){
      * 404:
      * description: Usuário não encontrado
      */
-    app.get('/usuarios/:id',async (req, res)=>{ // A rota usa :id mas o controller trata como e-mail
-        const response = await listarUsuario(req.params.id)
+    app.get('/usuarios/:email',async (req, res)=>{ 
+        const response = await listarUsuario(req.params.email)
        res.status(response.status).send(response.result)
     })
 
