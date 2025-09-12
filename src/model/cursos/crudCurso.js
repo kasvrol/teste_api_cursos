@@ -86,9 +86,9 @@ export const crudCurso = () => {
             `;
 
             if (temas.length) {
-                console.log(temas)
 
-                const response = result.filter(curso => curso.temas.length && curso.temas.some(tema => temas.includes(tema))
+                const response = result.filter(
+                    curso => curso.temas.length && curso.temas.some(tema => temas.includes(tema))
                 );
 
                 return response
@@ -162,7 +162,7 @@ export const crudCurso = () => {
                       ON CONFLICT (curso_id, tema_id) DO NOTHING;
                     `;
                 }
-                
+
 
             }
 
