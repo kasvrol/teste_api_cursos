@@ -1,5 +1,5 @@
 import { crudCurso } from "../model/cursos/crudCurso.js"
-import { criarTurma } from "./turmas.js"
+import { atualizarTurma, criarTurma } from "./turmas.js"
 
 async function listarCurso(id) {
 
@@ -55,12 +55,29 @@ async function criarCurso(curso) {
 
 async function atualizarCurso(id, curso) {
     const isThereCurso = await crudCurso().listarCursos(id)
-
+    const turmas = []
     if (!isThereCurso) {
         return { status: 404, message: "O curso não existe!" }
     }
 
     await crudCurso().atualizarCurso(id, { ...isThereCurso, ...curso })
+
+    if(curso.turmas){
+        for(let index=0; index<curso.turmas.length; index++){
+            let turma
+
+            console.log(curso.turmas[index])
+            
+            if(curso.turmas[index].id){
+                turma = await atualizarTurma({id:curso.turmas[index].id ,turma: curso.turmas[index]})
+            }else{
+                console.log('index',curso.turmas[index])
+                turma = await criarTurma({turma: curso.turmas[index], curso_id: id})
+            }
+            
+            turmas.push(turma)
+        } 
+    }
 
     return { status: 200, result:"Curso atualizado com sucesso" }
 }
