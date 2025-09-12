@@ -132,12 +132,14 @@ async function seed() {
 
     const curso1 = randomUUID()
     const curso2 = randomUUID()
+    const curso3 = randomUUID()
 
     await sql`
       INSERT INTO cursos (id, titulo, descricao, url)
       VALUES 
-        (${curso1}, 'Curso de Inovação em Startups', 'Explore como inovar em novos negócios', 'https://meucurso.com/startups'),
-        (${curso2}, 'Curso de Tecnologia no Campo', 'Transformação digital no agronegócio', 'https://meucurso.com/agrotech')
+        (${curso1}, 'Curso de Inovação em Startups', 'Explore como inovar em novos negócios', 'https://imgs.search.brave.com/zpnCnekLR_ptNmVebxWk31HG1GMgsHa_SN9ihOjKZvE/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzE0LzA5LzkyLzU4/LzM2MF9GXzE0MDk5/MjU4ODVfVnhIcFpW/TTk3bWQ3Q3U2VzBv/SlVxR1JlaHQ2dlo5/cDQuanBn'),
+        (${curso2}, 'Curso de Tecnologia no Campo', 'Transformação digital no agronegócio', 'https://imgs.search.brave.com/YesghudZEkZIljIdE2bJRMGhb9Jm2LPe970QZiCGCCI/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly90My5m/dGNkbi5uZXQvanBn/LzE2LzAzLzY3LzY2/LzM2MF9GXzE2MDM2/NzY2MTVfRlRDQjBP/ZTdQOXl1UE1EeHlK/WElKYWVnbUhxTDdQ/V3guanBn'),
+        (${curso3}, 'Curso de Inovação em Saúde', 'Soluções digitais para desafios da área da saúde', 'https://imgs.search.brave.com/PjYaHi_DETJdlD8lMfuOnUNR-m-8VwQ7VJnCQwdlXoo/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly93d3cu/ZGVzaWduZXZvLmNv/bS9yZXMvdGVtcGxh/dGVzL3RodW1iX3Nt/YWxsL2Nyb3NzLWFu/ZC1hYnN0cmFjdC1z/cGluZS53ZWJw')
       ON CONFLICT (titulo) DO NOTHING;
     `
 
@@ -147,18 +149,22 @@ async function seed() {
         (${randomUUID()}, ${curso1}, ${tema1}),
         (${randomUUID()}, ${curso1}, ${tema4}),
         (${randomUUID()}, ${curso2}, ${tema2}),
-        (${randomUUID()}, ${curso2}, ${tema5})
+        (${randomUUID()}, ${curso2}, ${tema5}),
+        (${randomUUID()}, ${curso3}, ${tema1}),
+        (${randomUUID()}, ${curso3}, ${tema2})
       ON CONFLICT (curso_id, tema_id) DO NOTHING;
   `
 
     const turma1 = randomUUID()
     const turma2 = randomUUID()
+    const turma3 = randomUUID()
 
     await sql`
       INSERT INTO turmas (id, curso_id, titulo, descricao, qtd_vagas, data_inicio, data_fim)
       VALUES 
-        (${turma1}, ${curso1}, 'Turma Inovação - Outubro', 'Turma especial sobre inovação e empreendedorismo', 20, '2025-10-01', '2025-11-01'),
-        (${turma2}, ${curso2}, 'Turma AgroTech - Novembro', 'Transformação digital no agro', 25, '2025-11-05', '2025-12-05')
+        (${turma1}, ${curso1}, 'Turma Inovação - Setembro', 'Turma especial sobre inovação e empreendedorismo', 20, '2025-09-01', '2025-11-01'),
+        (${turma2}, ${curso2}, 'Turma AgroTech - Setembro', 'Transformação digital no agro', 25, '2025-09-05', '2025-12-05'),
+        (${turma3}, ${curso3}, 'Turma HealthTech - Outubro', 'Inovação tecnológica na área da saúde', 30, '2025-10-05', '2025-12-05')
       ON CONFLICT (id) DO NOTHING;
   `
 
