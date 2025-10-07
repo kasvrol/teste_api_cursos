@@ -1,6 +1,6 @@
 import {describe, expect, test} from '@jest/globals';
-import { criarTurma, listarTurma, deletarTurma } from "../controllers/turmas.js";
-import { criarCurso } from "../controllers/cursos.js";
+import { criarTurma, listarTurma, deletarTurma } from "../../controllers/turmas.js";
+import { criarCurso } from "../../controllers/cursos.js";
 
 describe("Testes de Turmas", () => {
   let turmaCriada = null;
@@ -21,8 +21,8 @@ describe("Testes de Turmas", () => {
       titulo: "Turma Teste Jest",
       descricao: "Turma criada via teste",
       qtd_vagas: 15,
-      data_inicio: "2025-10-01T00:00:00Z",
-      data_fim: "2025-11-01T00:00:00Z"
+      data_inicio: "2025-10-01",
+      data_fim: "2025-11-01"
     };
 
     const response = await criarTurma({ turma, curso_id: cursoCriado.id });

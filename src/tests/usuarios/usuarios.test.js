@@ -1,7 +1,7 @@
 import {describe, expect, test} from '@jest/globals';
-import { criarUsuario, listarUsuario, deletarUsuario, matricularUsuarioTurma } from "../controllers/usuarios.js";
-import { criarCurso } from "../controllers/cursos.js";
-import { criarTurma } from "../controllers/turmas.js";
+import { criarUsuario, listarUsuario, deletarUsuario, matricularUsuarioTurma } from "../../controller/usuarios.js";
+import { criarCurso } from "../../controller/cursos.js";
+import { criarTurma } from "../../controller/turmas.js";
 
 describe("Testes de Usuários", () => {
   let usuarioCriado = null;
